@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Displays subdomain DNS information for a given domain
+get_subdomain_info() {
+    local subdomain="$1"
+    local domain="$2"
+    local result
+    result=$(dig "${subdomain}.${domain}" | awk '/ANSWER SECTION:/{getline; print $4, $5}')
+    local record_type
+    record_type=$(echo "$result" | awk '{print $1}')
+    local destination
+    destination=$(echo "$result" | awk '{print $2}')
+    echo "The subdomain ${subdomain} is a ${record_type} record and points to ${destination}"
+}
+
+domain="$1"
+subdomain="$2"
+
+if [ -z "$subdomain" ]; then
+    get_subdomain_info "www" "$domain"
+    get_subdomain_info "lb-01" "$domain"
+    get_subdomain_info "web-01" "$domain"
+    get_subdomain_info "web-02" "$domain"
+else
+    get_subdomain_info "$subdomain" "$domain"
+fi
